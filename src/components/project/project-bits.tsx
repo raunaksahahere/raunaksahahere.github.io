@@ -67,7 +67,7 @@ export function ProjectLinks({ project, caseStudy = true }: { project: Project; 
           <Globe className="size-4" aria-hidden /> Live<span className="sr-only"> site for {project.name}</span>
         </a>
       ) : null}
-      {project.youtubeShortId ? (
+      {project.youtubeShortId || project.youtubeVideoId ? (
         <Link
           href={caseStudy ? `/projects/${project.slug}#demo` : "#demo"}
           className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink bg-paper px-4 py-2 text-sm font-semibold transition-colors hover:bg-sand"

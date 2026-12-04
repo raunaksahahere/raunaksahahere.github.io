@@ -31,7 +31,7 @@ export default function OpengraphImage() {
           <div style={{ fontSize: 46, marginTop: 24, color: "#4b463e" }}>I build things that probably shouldn&apos;t exist yet.</div>
         </div>
         <div style={{ display: "flex", gap: 16 }}>
-          {["CodeMeet", "Kavach Pay", "Parity", "PlanTwin", "cfgcanary"].map((n, i) => (
+          {["Nutshell", "CodeMeet", "Flakeprint", "Parity", "PlanTwin"].map((n, i) => (
             <div
               key={n}
               style={{

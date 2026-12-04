@@ -14,6 +14,7 @@
 export type Accent = "blue" | "orange" | "lime";
 
 export type Category =
+  | "Desktop apps"
   | "Developer tools"
   | "AI & ML infrastructure"
   | "Fintech & security"
@@ -49,7 +50,10 @@ export type Project = {
   stack: string[];
   repo: string;
   live?: string;
+  /** A vertical YouTube Short; thumbnail at /projects/short-<id>.webp. */
   youtubeShortId?: string;
+  /** A landscape YouTube video; thumbnail at /projects/video-<id>.webp. */
+  youtubeVideoId?: string;
   /** Extra verified links (demo video, docs). */
   links?: { label: string; href: string }[];
   /** Status as stated by the repository. */
@@ -69,7 +73,71 @@ const gh = (repo: string) => `https://github.com/raunaksahahere/${repo}`;
 
 export const youtubeShortUrl = (id: string) => `https://www.youtube.com/shorts/${id}`;
 
+export const youtubeVideoUrl = (id: string) => `https://www.youtube.com/watch?v=${id}`;
+
+/** The project's YouTube demo, if it has one. */
+export function youtubeDemoUrl(p: Pick<Project, "youtubeShortId" | "youtubeVideoId">) {
+  if (p.youtubeShortId) return youtubeShortUrl(p.youtubeShortId);
+  if (p.youtubeVideoId) return youtubeVideoUrl(p.youtubeVideoId);
+  return undefined;
+}
+
 export const projects: Project[] = [
+  {
+    slug: "nutshell",
+    name: "Nutshell",
+    youtubeShortId: "N6YpZcJwg4o",
+    category: "Desktop apps",
+    tagline: "Select a file, press a shortcut, pick a format. Converted on your computer, never uploaded.",
+    summary:
+      "A native Rust desktop app for Linux, Windows and macOS. Select files in the file manager, press Super+Shift+C, and a small ring of formats opens around them; the result appears next to the original. 239 conversion routes between 37 formats, done by Nutshell itself or by LibreOffice, Poppler and FFmpeg, all locally.",
+    problem:
+      "Converting a file usually means opening a heavy app or uploading it to a website you don't know. Nutshell does it from the file manager in a couple of keystrokes, and the file never leaves your computer.",
+    features: [
+      "A ring of up to three formats around the file, with the one you chose last for that type first. Every other format is one search away, and the keyboard works throughout.",
+      "239 conversion routes between 37 formats, including iPhone HEIC and AVIF, plus compress (to a target size if you like), resize, and PDF merge, split, extract and rotate.",
+      "Content-based detection: a mislabelled file is converted as what it really is, a damaged one fails with a clear message, and output never overwrites an existing file.",
+      "Known quality limits (“PDF → DOCX may not keep complex layouts”) are shown under the focused format before you convert.",
+      "No uploads, no telemetry. Updates install only if their SHA-256 and Ed25519 (minisign) signature match the key compiled into the app.",
+      "Native Rust with a Slint UI: no web view, about 40 MB of memory when idle.",
+    ],
+    stack: ["Rust", "Slint", "SQLite", "LibreOffice", "FFmpeg", "Poppler", "NSIS"],
+    repo: gh("nutshell"),
+    links: [{ label: "Download the latest release", href: `${gh("nutshell")}/releases/latest` }],
+    status: "v2.3.1 · Linux, Windows and macOS installers",
+    accent: "orange",
+    preview: {
+      kind: "image",
+      src: "/projects/nutshell.webp",
+      alt: "Nutshell's ring of formats around a PDF, offering DOCX, PNG, JPG and More formats, next to the searchable More formats list.",
+      width: 744,
+      height: 540,
+      frame: "plain",
+    },
+    gallery: [
+      {
+        kind: "image",
+        src: "/projects/nutshell-settings.webp",
+        alt: "Nutshell settings, Dependencies page: LibreOffice found, FFmpeg not installed with the command to install it, and GNOME Files connected.",
+        width: 920,
+        height: 660,
+        frame: "plain",
+      },
+    ],
+    howItWorks: [
+      "On GNOME, Nutshell registers a custom keybinding, so the shortcut works even on Wayland; on Windows and other X11 desktops it registers the key itself. The shortcut hands the request to the running app, or starts it.",
+      "A small GNOME Files extension records the selected files in a private, in-memory file; on Windows, Nutshell asks File Explorer. No desktop offers a standard way to read the selection, so other file managers get a right-click entry or a file picker.",
+      "Images, SVG, CSV/XLSX, Markdown and the PDF page tools run in Nutshell's own Rust code. Everything else runs LibreOffice, Poppler, FFmpeg, Ghostscript or libheif as separate processes, with a private LibreOffice profile, a timeout, and cancellation that stops every helper.",
+    ],
+    decisions: [
+      { title: "Say it before, not sorry after", body: "A route's known limitations are shown before you convert. A file that can't be compressed to the size you asked for is not written at all, and Nutshell tells you how small it got." },
+      { title: "One network request, and it's optional", body: "The only network access is the update check, which can be turned off and sends no identifiers. A downloaded package must match its checksum and the release key's signature before the system installer ever sees it." },
+    ],
+    evidence: [
+      "Every conversion route is exercised by integration tests that validate the output with independent tools",
+      "About 40 MB of memory and 0 % CPU when idle, per the README",
+    ],
+  },
   {
     slug: "codemeet",
     name: "CodeMeet",
@@ -161,6 +229,7 @@ export const projects: Project[] = [
   {
     slug: "kavach-pay",
     name: "Kavach Pay",
+    youtubeVideoId: "LzuIAjObqbo",
     category: "Fintech & security",
     tagline: "A UPI-style payment app with a fraud shield that speaks up before money leaves.",
     summary:
@@ -258,6 +327,7 @@ export const projects: Project[] = [
   {
     slug: "plantwin",
     name: "PlanTwin",
+    youtubeVideoId: "_LC6StSxZmM",
     category: "Developer tools",
     tagline: "Catch PostgreSQL query-plan regressions in pull requests, with no production rows.",
     summary:
@@ -348,8 +418,183 @@ export const projects: Project[] = [
     evidence: ["Demo numbers are from a real laptop run in the README: 50 simulated instances, 40 synthetic requests per second each"],
   },
   {
+    slug: "flakeprint",
+    name: "Flakeprint",
+    youtubeVideoId: "jk7MLc9pmMo",
+    category: "Developer tools",
+    tagline: "Find tests that fail, then pass, on the exact same code, with links to the runs that prove it.",
+    summary:
+      "A GitHub Action that runs after your tests, keeps its history on a branch in your own repository, and calls a test flaky only when it both failed and passed on the same commit with the same settings. It also ships a CLI, a Next.js dashboard, an MCP server and an optional backend.",
+    problem:
+      "A red CI run can be a real regression or a test that flips at random, and re-running until it goes green hides the difference. Teams need to know which failures matter, with evidence instead of a hunch.",
+    features: [
+      "Five states with strict rules: confirmed flaky, suspected flaky, new failure, broken and recovering. A first failure is never called flaky.",
+      "History is stored as gzip NDJSON shards on a flakeprint-data branch in your repo, one file per job attempt so parallel jobs never conflict. No database.",
+      "One sticky PR comment that groups regressions, new flakes, known flakes and recoveries, and an optional status check that blocks on regressions only.",
+      "A Beta-Binomial flake-rate estimate with a 90% credible interval for every test, and quarantine entries tied to a failure fingerprint, an owner and an expiry date.",
+      "stress runs the suite many times across Docker images, environment variables and resource limits to find tests that fail only in some environments. retry re-runs only what policy allows and never turns a recovered test silently green.",
+      "Reads JUnit XML from most frameworks, plus CTRF, go test -json, TRX, NUnit, xUnit.net, TestNG, Cucumber and Robot Framework.",
+    ],
+    stack: ["TypeScript", "Node.js", "GitHub Actions", "Next.js", "MCP", "Docker"],
+    repo: gh("flakeprint"),
+    live: "https://flakeprint.vercel.app",
+    links: [
+      { label: "Try the demo repo", href: gh("flakeprint-demo") },
+      { label: "Releases", href: `${gh("flakeprint")}/releases` },
+    ],
+    status: "v0.10.0 · private beta",
+    accent: "blue",
+    preview: {
+      kind: "image",
+      src: "/projects/flakeprint.webp",
+      alt: "Flakeprint landing page: “Good code. Bad tests. Know which failures matter.” beside a mascot at a laptop and a commit graph with a flaky branch.",
+      width: 1440,
+      height: 900,
+      frame: "browser",
+    },
+    howItWorks: [
+      "After the test step, the action parses the reports, fingerprints each failure (redacting secrets before anything is stored) and pushes one shard for that job attempt to the data branch, retrying when concurrent jobs race.",
+      "It compares only executions of the same test on the same commit with the same settings: workflow, job, matrix values, runner OS and architecture. Re-runs of one workflow count as retries; other runs on the commit count as independent evidence.",
+      "Results from other commits or settings are shown for context but never count as flakiness evidence. Each confirmed detection gets an immutable, content-addressed evidence capsule.",
+    ],
+    decisions: [
+      { title: "Flaky means proven on one commit", body: "A test is confirmed flaky only if it both failed and passed on the same commit and settings. The weekly quarantine proposal only suggests tests that flipped on at least two commits, never a single failure." },
+      { title: "Your repo is the database", body: "History lives on a branch you own and can compact, prune or delete. The dashboard reads only the GitHub API and that branch, and writes only when a user with write access clicks an action, using their own token." },
+    ],
+    evidence: [
+      "In the repo's simulation study (200 tests, 60 commits, five seeds), the real detector produced zero false positives in every configuration, and one re-run was enough to catch 96.9% of flaky tests",
+    ],
+  },
+  {
+    slug: "postgres-embedding-sync",
+    name: "embedsync",
+    youtubeVideoId: "1nN_eWIzZJk",
+    category: "AI & ML infrastructure",
+    tagline: "Keep pgvector search current as PostgreSQL rows change, without losing or duplicating a single update.",
+    summary:
+      "postgres-embedding-sync follows a table through logical replication, re-embeds only the chunks that changed, and writes the vectors to pgvector in the same transaction as its replication checkpoint. It measures how long a commit takes to become searchable and switches embedding models blue/green while serving searches.",
+    problem:
+      "Embeddings go stale the moment the row behind them changes. Cron re-embeds and trigger queues leave search wrong for seconds to minutes, and a crash between “embedded” and “recorded” can lose or repeat work.",
+    features: [
+      "Vectors, the dead-letter queue and the replication position commit in one transaction, so a kill -9 at any point neither loses nor duplicates an effect.",
+      "Per-chunk fingerprints over text, transform and model revision: unchanged chunks are skipped and obsolete ones removed.",
+      "Watermark backfill runs in the same stream as live changes, and deletes are never resurrected.",
+      "Blue/green model migration gated on coverage, catch-up and retrieval quality, with atomic promotion and a rollback window.",
+      "verify compares every source row with every sink chunk at one replication boundary: ok, differences or error, and nothing in between.",
+      "Vector, full-text and hybrid search with typed metadata filters and tenant scope. A local CPU embedder with pinned model revisions, or OpenAI-compatible and Gemini endpoints.",
+    ],
+    stack: ["Go", "PostgreSQL", "pgvector", "pgx", "sentence-transformers", "Prometheus", "Docker"],
+    repo: gh("postgres-embedding-sync"),
+    links: [
+      { label: "Read the guarantees", href: `${gh("postgres-embedding-sync")}/blob/main/docs/guarantees.md` },
+      { label: "Releases", href: `${gh("postgres-embedding-sync")}/releases` },
+    ],
+    status: "v0.6.1 · alpha",
+    accent: "orange",
+    preview: {
+      kind: "terminal",
+      title: "embedsync — after an UPDATE and a DELETE",
+      lines: [
+        { text: "$ embedsync search \"how do I entertain my indoor cat\"", tone: "cmd" },
+        { text: "generation minilm  embed 11.8ms  query 2.1ms", tone: "muted" },
+        { text: " 1. [2] 0.705  Keeping an indoor cat happy", tone: "plain" },
+        { text: " 2. [3] 0.100  Sourdough basics", tone: "muted" },
+        { text: "$ embedsync verify", tone: "cmd" },
+        { text: "boundary 0/16BF970 checkpoint 0/16BF970", tone: "muted" },
+        { text: "source_state: missing=0 extra=0 stale=0", tone: "plain" },
+        { text: "minilm: expected=2 actual=2 missing=0 stale=0", tone: "plain" },
+        { text: "ok=true", tone: "pass" },
+      ],
+    },
+    gallery: [
+      {
+        kind: "image",
+        src: "/projects/embedsync-freshness.webp",
+        alt: "Freshness chart on a log scale: embedsync makes commits searchable in tens of milliseconds up to 30 rows per second, against seconds for a trigger and queue and over a minute for 60-second batches.",
+        width: 1235,
+        height: 570,
+        frame: "plain",
+      },
+    ],
+    howItWorks: [
+      "An explicit publication with a column list feeds a logical replication slot, so only the key and allowlisted columns ever leave the source. Whole transactions are read.",
+      "Each change becomes chunks with deterministic IDs and fingerprints. The embed stage batches, rate-limits and retries, and rows the embedder rejects are quarantined in a versioned dead-letter queue.",
+      "Effects, DLQ records, progress and the end LSN commit as one sink transaction. Standby feedback reports only that durable position, so the slot never moves ahead of what is safely stored.",
+    ],
+    decisions: [
+      { title: "Unknown is never ok", body: "verify has three answers with distinct exit codes. If the check can't reach a consistent boundary, it reports an error, never a pass." },
+      { title: "A worse model doesn't ship", body: "A candidate generation must pass paired-bootstrap non-inferiority gates on nDCG@10 and recall@10 before promotion. On BEIR SciFact, MiniLM → bge-small was promoted (+0.073 nDCG@10) and a smaller model was rejected while bge kept serving." },
+    ],
+    evidence: [
+      "On a laptop CPU, a commit became searchable in a median of 33–35 ms at up to 30 rows/s; a trigger + queue took seconds and 60-second batches over half a minute (synthetic workload, per the README's benchmarks)",
+      "Integration suite on PostgreSQL 16, 17 and 18: SIGKILL loops, failpoint crashes, backfill under writes and embedder outages, each followed by a full-sink verify reporting 0 missing, 0 extra, 0 stale",
+      "During a promote and rollback with 2,999 concurrent writes, a reader made 18,158 searches with 0 errors",
+    ],
+  },
+  {
+    slug: "echobharat",
+    name: "EchoBharat",
+    category: "Mobile & offline",
+    tagline: "Speak in your language. Be heard in theirs. No network required.",
+    summary:
+      "A fully offline, multilingual voice transceiver for Android. Speech becomes text on one phone, only the text crosses a Bluetooth LE mesh, and the listening phone speaks it aloud in its reader's language.",
+    problem:
+      "When a flood takes out the towers, phones stop being useful for talking to people. Radios need extra hardware and don't translate Marathi for a Tamil speaker.",
+    features: [
+      "On-device speech recognition, translation and synthesis with ONNX Runtime: no internet, no servers, no accounts.",
+      "Sends text plus a language tag, a couple of hundred bytes per sentence instead of tens of kilobytes of audio.",
+      "Ten Indian languages, multi-select, switchable mid-conversation.",
+      "Bluetooth LE mesh relayed phone to phone, with distress calls and an alert mode.",
+      "Voice packs provisioned without internet, identified by SHA-256.",
+    ],
+    stack: ["Kotlin", "Jetpack Compose", "ONNX Runtime", "IndicTrans2", "IndicConformer", "Bluetooth LE"],
+    repo: gh("EchoBharat"),
+    status: "1.4.1 snapshot · security hardening in progress",
+    accent: "orange",
+    preview: { kind: "mesh" },
+  },
+  {
+    slug: "bsharp",
+    name: "B#",
+    category: "Language design",
+    tagline: "A human-centric programming language written in plain English.",
+    summary:
+      "B# compiles plain-English source to bytecode and runs it on its own virtual machine, with a CLI for running, tracing, linting, testing and disassembling programs, plus VS Code tooling.",
+    problem:
+      "First-time programmers fight syntax before they get to think about logic. B# reads like a sentence: let x be 5, say \"Hello\", for each n from 1 to 10.",
+    features: [
+      "Compiler from .bsharp source to .bsc bytecode, cached next to the source and reused when unchanged.",
+      "Virtual machine with step-by-step --trace and --disasm output.",
+      "Typed variables, conditionals, loops, functions and standard libraries such as math, string and window.",
+      "Linter for errors and bad patterns, and a built-in test runner.",
+      "VS Code extension.",
+    ],
+    stack: ["Python", "Bytecode VM", "Compilers", "VS Code extension"],
+    repo: gh("Bsharp-b-"),
+    links: [{ label: "Language tour", href: "https://github.com/raunaksahahere/Bsharp-b-/blob/main/docs/languagetour.md" }],
+    status: "v1.2.1",
+    accent: "lime",
+    preview: {
+      kind: "terminal",
+      title: "hello.bsharp",
+      lines: [
+        { text: "use math", tone: "accent" },
+        { text: "use string", tone: "accent" },
+        { text: "", tone: "plain" },
+        { text: "let msg be \"hello world\"", tone: "plain" },
+        { text: "say call string.upper with msg", tone: "plain" },
+        { text: "say call math.sqrt with 25", tone: "plain" },
+        { text: "", tone: "plain" },
+        { text: "$ bsharp build hello.bsharp --disasm", tone: "cmd" },
+      ],
+    },
+  },
+
+  /* ---------------------------------------------------------------- archive */
+  {
     slug: "web-threat-detection",
     name: "Web Threat Detection",
+    youtubeVideoId: "qVAyCNYil3k",
     category: "Fintech & security",
     tagline: "Paste a suspicious link, message, raw e-mail or QR code. Get evidence, not vibes.",
     summary:
@@ -429,66 +674,6 @@ export const projects: Project[] = [
       { title: "Statistics detects. The LLM builds the case.", body: "No model call appears anywhere in the detection path, and a test walks the import graph and fails the build if that line is ever crossed." },
     ],
   },
-  {
-    slug: "echobharat",
-    name: "EchoBharat",
-    category: "Mobile & offline",
-    tagline: "Speak in your language. Be heard in theirs. No network required.",
-    summary:
-      "A fully offline, multilingual voice transceiver for Android. Speech becomes text on one phone, only the text crosses a Bluetooth LE mesh, and the listening phone speaks it aloud in its reader's language.",
-    problem:
-      "When a flood takes out the towers, phones stop being useful for talking to people. Radios need extra hardware and don't translate Marathi for a Tamil speaker.",
-    features: [
-      "On-device speech recognition, translation and synthesis with ONNX Runtime: no internet, no servers, no accounts.",
-      "Sends text plus a language tag, a couple of hundred bytes per sentence instead of tens of kilobytes of audio.",
-      "Ten Indian languages, multi-select, switchable mid-conversation.",
-      "Bluetooth LE mesh relayed phone to phone, with distress calls and an alert mode.",
-      "Voice packs provisioned without internet, identified by SHA-256.",
-    ],
-    stack: ["Kotlin", "Jetpack Compose", "ONNX Runtime", "IndicTrans2", "IndicConformer", "Bluetooth LE"],
-    repo: gh("EchoBharat"),
-    status: "1.4.1 snapshot · security hardening in progress",
-    accent: "orange",
-    preview: { kind: "mesh" },
-  },
-  {
-    slug: "bsharp",
-    name: "B#",
-    category: "Language design",
-    tagline: "A human-centric programming language written in plain English.",
-    summary:
-      "B# compiles plain-English source to bytecode and runs it on its own virtual machine, with a CLI for running, tracing, linting, testing and disassembling programs, plus VS Code tooling.",
-    problem:
-      "First-time programmers fight syntax before they get to think about logic. B# reads like a sentence: let x be 5, say \"Hello\", for each n from 1 to 10.",
-    features: [
-      "Compiler from .bsharp source to .bsc bytecode, cached next to the source and reused when unchanged.",
-      "Virtual machine with step-by-step --trace and --disasm output.",
-      "Typed variables, conditionals, loops, functions and standard libraries such as math, string and window.",
-      "Linter for errors and bad patterns, and a built-in test runner.",
-      "VS Code extension.",
-    ],
-    stack: ["Python", "Bytecode VM", "Compilers", "VS Code extension"],
-    repo: gh("Bsharp-b-"),
-    links: [{ label: "Language tour", href: "https://github.com/raunaksahahere/Bsharp-b-/blob/main/docs/languagetour.md" }],
-    status: "v1.2.1",
-    accent: "lime",
-    preview: {
-      kind: "terminal",
-      title: "hello.bsharp",
-      lines: [
-        { text: "use math", tone: "accent" },
-        { text: "use string", tone: "accent" },
-        { text: "", tone: "plain" },
-        { text: "let msg be \"hello world\"", tone: "plain" },
-        { text: "say call string.upper with msg", tone: "plain" },
-        { text: "say call math.sqrt with 25", tone: "plain" },
-        { text: "", tone: "plain" },
-        { text: "$ bsharp build hello.bsharp --disasm", tone: "cmd" },
-      ],
-    },
-  },
-
-  /* ---------------------------------------------------------------- archive */
   {
     slug: "xbrl-studio",
     name: "AI XBRL Studio",
@@ -645,14 +830,15 @@ export const projects: Project[] = [
  *   [6..7] side-by-side duo, [8..] compact rows.
  */
 export const featuredOrder = [
+  "nutshell",
   "codemeet",
   "detloop",
-  "kavach-pay",
+  "postgres-embedding-sync",
   "parity",
   "plantwin",
+  "flakeprint",
+  "kavach-pay",
   "cfgcanary",
-  "web-threat-detection",
-  "loopsatellite",
   "echobharat",
   "bsharp",
 ] as const;

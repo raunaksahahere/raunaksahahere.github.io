@@ -12,7 +12,7 @@ export const site = {
       : "http://localhost:3000"),
   title: "Raunak Saha — builds things that probably shouldn't exist yet",
   description:
-    "Raunak Saha is a developer from Kolkata building developer tools, applied-AI systems and offline-first apps: CodeMeet, Kavach Pay, Parity, PlanTwin, cfgcanary and more.",
+    "Raunak Saha is a developer from Kolkata building developer tools, applied-AI systems and offline-first apps: Nutshell, CodeMeet, Flakeprint, embedsync, Parity, PlanTwin and more.",
   location: "Kolkata, India",
   resume: {
     href: "/resume/Raunak_Saha_Resume.pdf",

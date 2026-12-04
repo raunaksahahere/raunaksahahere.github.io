@@ -242,7 +242,7 @@ export function Work() {
               …and {archiveProjects.length} more in the archive.
             </p>
             <p className="mt-1 text-ink-soft">
-              A billing starter, a Linux distro, a social-deduction game, multiplayer chess with a secret helper.
+              A phishing analyser, a satellite wetland monitor, a Linux distro, multiplayer chess with a secret helper.
             </p>
           </div>
           <Link

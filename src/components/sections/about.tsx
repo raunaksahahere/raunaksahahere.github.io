@@ -30,7 +30,7 @@ export function About() {
               point in thirty seconds.
             </p>
             <p>
-              The projects wander. A programming language written in plain English. A walkie-talkie that translates
+              The projects wander. A file converter that lives behind a keyboard shortcut. A programming language written in plain English. A walkie-talkie that translates
               between Indian languages with no network at all. A tool that checks whether an LLM server is secretly
               serving quantized weights. Another that catches a migration quietly dropping an index before it
               reaches production.

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 import { featuredOrder, featuredProjects, getProject, isFeatured } from "@/data/projects";
 import { ProjectPreview } from "@/components/project/preview";
-import { ProjectShort } from "@/components/project/project-short";
+import { ProjectShort, ProjectVideo } from "@/components/project/project-short";
 import { CategoryChip, ProjectLinks } from "@/components/project/project-bits";
 import { Reveal } from "@/components/ui/reveal";
 import { Sparkle } from "@/components/illustrations/sparkle";
@@ -77,6 +77,12 @@ async function CaseStudy({ params }: { params: PageProps<"/projects/[slug]">["pa
             ) : null}
             {project.youtubeShortId ? <ProjectShort id={project.youtubeShortId} name={project.name} /> : null}
           </div>
+        </Reveal>
+      ) : null}
+
+      {project.youtubeVideoId && !project.youtubeShortId ? (
+        <Reveal className="mx-auto mt-10 max-w-6xl px-5 sm:mt-14 sm:px-8">
+          <ProjectVideo id={project.youtubeVideoId} name={project.name} />
         </Reveal>
       ) : null}
 
