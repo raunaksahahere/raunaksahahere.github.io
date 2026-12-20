@@ -2,7 +2,7 @@
 
 import { useId, useRef, useState, useEffect } from "react";
 
-export const RANGES = [7, 14, 30] as const;
+export const RANGES = [7, 14, 30, 90] as const;
 
 type Day = { date: string; count: number };
 
@@ -41,7 +41,7 @@ export function EventAreaChart({ days }: { days: Day[] }) {
   }, []);
   const { w: W, h: H } = size;
 
-  const step = days.length <= 7 ? 1 : days.length <= 14 ? 2 : 5;
+  const step = days.length <= 7 ? 1 : days.length <= 14 ? 2 : days.length <= 30 ? 5 : 10;
   const total = days.reduce((s, d) => s + d.count, 0);
   const mx = Math.ceil(Math.max(...days.map((d) => d.count), 4) / 4) * 4;
   const X = (i: number) => L + ((W - L - R) * i) / Math.max(days.length - 1, 1);
