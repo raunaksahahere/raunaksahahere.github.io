@@ -21,7 +21,6 @@ const langColor: Record<string, string> = {
 };
 
 const fmt = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-const fmtLong = new Intl.DateTimeFormat("en-IN", { month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 const fmtChecked = new Intl.DateTimeFormat("en-IN", {
   day: "numeric", month: "short", hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata", timeZoneName: "short",
 });
@@ -171,11 +170,23 @@ export function GitHubActivityLive({ initialData }: { initialData: GitHubSnapsho
             <dt className="text-sm text-ink-mute">Original public repos</dt>
             <dd className="font-display text-5xl font-semibold tracking-tight">{data.originalRepos}</dd>
           </div>
-          <div>
-            <dt className="text-sm text-ink-mute">On GitHub since</dt>
-            <dd className="mt-2 font-display text-2xl font-semibold leading-tight tracking-tight sm:text-3xl">
-              {fmtLong.format(new Date(data.createdAt))}
-            </dd>
+          <div className="flex justify-end">
+            <a
+              href={site.socials.github}
+              target="_blank"
+              rel="noreferrer"
+              aria-label={`Open @${site.githubUser} on GitHub`}
+              className="group block size-24 overflow-hidden rounded-full border-2 border-ink transition-transform hover:scale-105 sm:size-28"
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://github.com/${site.githubUser}.png?size=240`}
+                alt={`${site.githubUser}'s GitHub profile picture`}
+                width={112}
+                height={112}
+                className="size-full object-cover"
+              />
+            </a>
           </div>
         </dl>
 
