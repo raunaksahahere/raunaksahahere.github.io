@@ -84,6 +84,109 @@ export function youtubeDemoUrl(p: Pick<Project, "youtubeShortId" | "youtubeVideo
 
 export const projects: Project[] = [
   {
+    slug: "blastradius",
+    name: "blastradius",
+    category: "Developer tools",
+    tagline: "Predict the outage a PostgreSQL migration will cause before you run it.",
+    summary:
+      "blastradius runs a migration on a throwaway clone of a shadow database, records the locks it takes, then simulates the lock queue and the connection pools against your traffic. It shows which requests stall, and which safer way to run the same migration avoids it.",
+    problem:
+      "ALTER TABLE ... ADD COLUMN takes a few milliseconds, yet it can take your application down. If a slow report is reading the table, the ALTER waits for it, every later query queues behind the ALTER, the pool runs dry, and pages that never touch the table stop loading too. Migration linters check the SQL; they cannot see this, because it depends on your traffic.",
+    features: [
+      "Measures real locks: the migration runs on a clone of a shadow database and the locks it takes, and for how long, are recorded.",
+      "A deterministic Rust engine replays your traffic against the lock queue and the connection pools, 200 seeded runs at a time.",
+      "Every suggested alternative, such as lock_timeout with retries, is run through the same simulation before it is shown.",
+      "blastradius verify runs the same traffic and the real migration on a real PostgreSQL server and compares prediction with measurement.",
+      "Safe to point at production: sampling opens one read-only connection and saves queries with $1 in place of constants.",
+      "CI-ready: check exits 1 when the p95 stall exceeds your budget, and --format markdown is made for pull request comments.",
+    ],
+    stack: ["Rust", "Python", "PostgreSQL", "Docker", "Inno Setup"],
+    repo: gh("blastradius"),
+    links: [
+      { label: "Download the latest release", href: `${gh("blastradius")}/releases/latest` },
+      { label: "Mastodon migrations study", href: `${gh("blastradius")}/blob/main/docs/mastodon.md` },
+    ],
+    status: "v0.2.0 · alpha · Linux, macOS and Windows installers",
+    accent: "orange",
+    preview: {
+      kind: "terminal",
+      title: "blastradius check migration.sql",
+      lines: [
+        { text: "$ blastradius check migration.sql --workload workload.yaml", tone: "cmd" },
+        { text: "Locks that block your queries", tone: "muted" },
+        { text: "  ALTER TABLE orders ADD COLUMN note text", tone: "plain" },
+        { text: "    AccessExclusive on public.orders for 4ms, blocks checkout, sales_report", tone: "warn" },
+        { text: "Requests: 409 of 1042 delayed by more than 250ms or failed", tone: "fail" },
+        { text: "Pool 'app' had no free connection for 4.9s", tone: "fail" },
+        { text: "Safer ways to run it unchanged (p95)", tone: "muted" },
+        { text: "  --lock-timeout-ms 250 --retries 30 --retry-delay-ms 2000", tone: "accent" },
+        { text: "    stall 0ms, migration completes in 6.8s", tone: "pass" },
+      ],
+    },
+    howItWorks: [
+      "The migration runs on a temporary clone of a shadow database, so statement durations come from realistic data. The shadow itself is never modified.",
+      "The recorded locks and your workload (pools, queries, rates) go into a deterministic Rust simulator of PostgreSQL's lock queue and the connection pools, run across 200 seeds.",
+      "The report lists the requests that stalled, how long the pool had no free connection, and alternatives that were simulated rather than merely recommended.",
+    ],
+    decisions: [
+      { title: "Simulate every suggestion", body: "A recommendation such as lock_timeout with retries is only shown with its own predicted stall, so you see what it buys before you change the migration." },
+      { title: "Check the simulator against PostgreSQL", body: "verify compares prediction to a real server, and a test sends thousands of random lock requests to both and requires the same holders and waiters after every one." },
+    ],
+    evidence: [
+      "On a pgbench workload sampled from a live server, the predicted stall was 3.7s and the measured stall 3.7s (seed 3)",
+      "On the last 200 Mastodon migrations with made-up traffic, all 27 predicted stalls happened, within 3% of the predicted length, and none of the 17 migrations predicted harmless caused one",
+      "Passes on PostgreSQL 14 to 18; not yet tried on a large production system",
+    ],
+  },
+  {
+    slug: "claimcheck",
+    name: "claimcheck",
+    category: "Applied AI",
+    tagline: "Check an LLM-written clinical summary against its source note, claim by claim.",
+    summary:
+      "claimcheck gives every claim in a summary a verdict (supported, unsupported or contradicted) with the source evidence behind it, and lists safety-critical items the summary leaves out: discharge medications, allergies and follow-up. It runs on a laptop CPU and sends nothing off the machine.",
+    problem:
+      "LLM summaries of clinical notes read well but invent or distort details, and medication, dose, number, date and negation errors do the most harm. Text-overlap metrics reward similarity, not agreement with the source, so they miss exactly these errors.",
+    features: [
+      "Typed rules for medication, dose, numeric, temporal and negation errors, plus unsupported facts, each with a severity and the evidence sentence.",
+      "Omission check for discharge medications, allergies and follow-up that the summary never mentions.",
+      "Optional NLI cross-encoder (ONNX Runtime, CPU) that judges claims the rules left clean. It can only add issues, never override a rules contradiction.",
+      "Numbered menu, CLI and a local API. Installers for Debian/Ubuntu, Windows and macOS.",
+      "Runs locally with no network use. The semantic model downloads about 270 MB on first use.",
+    ],
+    stack: ["Python", "ONNX Runtime", "NLI", "BM25", "PyInstaller", "Docker"],
+    repo: gh("claimcheck"),
+    status: "v0.2.0 · research prototype, not a medical device",
+    accent: "lime",
+    preview: {
+      kind: "terminal",
+      title: "claimcheck check",
+      lines: [
+        { text: "$ claimcheck check --source note.txt --summary summary.txt", tone: "cmd" },
+        { text: "OK 77-year-old woman admitted with an acute right MCA stroke.", tone: "pass" },
+        { text: "XX Atorvastatin was increased to 40 mg daily.", tone: "fail" },
+        { text: "     [critical] DOSE: summary dose 40 mg, source 20 mg / 80 mg.", tone: "warn" },
+        { text: "XX Aspirin was continued.", tone: "fail" },
+        { text: "     [critical] MEDICATION: the source says it was stopped.", tone: "warn" },
+        { text: "!! OMITTED [critical] Allergy to codeine is not in the summary.", tone: "warn" },
+        { text: "9 claims: 6 supported, 0 unsupported, 3 contradicted; risk=high", tone: "accent" },
+      ],
+    },
+    howItWorks: [
+      "The summary is split into claims and the source into evidence sentences. Medications, doses, measurements, durations, dates, ages and negation scope are extracted from both.",
+      "BM25 retrieval, plus any sentence naming the claim's drug, finds the evidence. Typed checks then give each claim a verdict and a severity.",
+      "The optional NLI layer judges claims the rules passed. A contradiction needs p ≥ 0.99 to be reported, and a separate pass lists omissions.",
+    ],
+    decisions: [
+      { title: "Rules first, model second", body: "Dose, unit, duration and negation errors are exact, so cheap deterministic rules check them first. The NLI model only adds paraphrase-level findings and never overrides a rules verdict." },
+      { title: "Say what the numbers do not show", body: "None of the evaluation uses real clinical notes, and some thresholds were tuned on the small sets. The docs list the limits next to each figure, including 10 rules false alarms on 30 clean paraphrases." },
+    ],
+    evidence: [
+      "Hand-written hard set: 19 of 19 planted errors found with the semantic layer, 0 false alarms on 51 clean claims (a development number, tuned on that set)",
+      "Held-out meaning-level set: semantic layer raised detection from 14 to 19 of 20 errors, with no added false alarms",
+    ],
+  },
+  {
     slug: "nutshell",
     name: "Nutshell",
     youtubeShortId: "N6YpZcJwg4o",
@@ -830,6 +933,8 @@ export const projects: Project[] = [
  *   [6..7] side-by-side duo, [8..] compact rows.
  */
 export const featuredOrder = [
+  "blastradius",
+  "claimcheck",
   "nutshell",
   "codemeet",
   "detloop",
@@ -839,8 +944,6 @@ export const featuredOrder = [
   "flakeprint",
   "kavach-pay",
   "cfgcanary",
-  "echobharat",
-  "bsharp",
 ] as const;
 
 export const featuredProjects = featuredOrder
