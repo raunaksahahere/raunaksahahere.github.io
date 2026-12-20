@@ -86,6 +86,7 @@ export const projects: Project[] = [
   {
     slug: "blastradius",
     name: "blastradius",
+    youtubeShortId: "2n21Xj0KtZo",
     category: "Developer tools",
     tagline: "Predict the outage a PostgreSQL migration will cause before you run it.",
     summary:
