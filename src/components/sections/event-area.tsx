@@ -65,7 +65,7 @@ export function EventAreaChart({ days }: { days: Day[] }) {
       height={H}
       className="absolute inset-0"
       role="img"
-      aria-label={`Public GitHub events per day, last ${days.length} days, ${total} in total`}
+      aria-label={`GitHub contributions per day, last ${days.length} days, ${total} in total`}
       style={{ color: "var(--ink)" }}
     >
       <defs>
@@ -105,7 +105,7 @@ export function EventAreaChart({ days }: { days: Day[] }) {
       />
       {pts.map(([x, y], i) => (
         <circle key={days[i].date} cx={x} cy={y} r="3.5" fill="currentColor" style={glide}>
-          <title>{`${days[i].count} public event${days[i].count === 1 ? "" : "s"} on ${days[i].date}`}</title>
+          <title>{`${days[i].count} contribution${days[i].count === 1 ? "" : "s"} on ${days[i].date}`}</title>
         </circle>
       ))}
     </svg>

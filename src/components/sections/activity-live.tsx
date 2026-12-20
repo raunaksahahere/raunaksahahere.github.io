@@ -212,7 +212,7 @@ export function GitHubActivityLive({ initialData }: { initialData: GitHubSnapsho
         ) : (
           <div className="mt-7 flex min-h-[300px] flex-1 flex-col">
             <div className="mb-3 flex items-center justify-between gap-3">
-              <p className="text-sm text-ink-soft">Public events per day</p>
+              <p className="text-sm text-ink-soft">Contributions per day</p>
               <select
                 value={range}
                 onChange={(e) => setRange(Number(e.target.value) as (typeof RANGES)[number])}

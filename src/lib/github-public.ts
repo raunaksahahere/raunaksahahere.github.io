@@ -146,6 +146,20 @@ export async function fetchPublicGitHubSnapshot(
     getPages<RawEvent>(`/users/${username}/events/public?per_page=100`, 3),
   ]);
 
+  // GitHub's public events feed stops at 300 events, so busy weeks hide the older
+  // days. A public mirror of the profile's contribution calendar fills them in; if
+  // it is unreachable the graph falls back to events alone.
+  const contribs = new Map<string, number>();
+  try {
+    const res = await fetch(`https://github-contributions-api.jogruber.de/v4/${username}?y=last`, { signal: options.signal });
+    if (res.ok) {
+      const body = (await res.json()) as { contributions?: { date: string; count: number }[] };
+      for (const c of body.contributions ?? []) contribs.set(c.date, c.count);
+    }
+  } catch {
+    /* fall back to events */
+  }
+
   const original = repos.filter((r) => !r.fork && r.size > 0 && r.name.toLowerCase() !== user.toLowerCase());
   const langCounts = new Map<string, number>();
   for (const r of original) if (r.language) langCounts.set(r.language, (langCounts.get(r.language) ?? 0) + 1);
@@ -184,7 +198,7 @@ export async function fetchPublicGitHubSnapshot(
     const day = new Date(today);
     day.setUTCDate(day.getUTCDate() - (89 - i));
     const date = day.toISOString().slice(0, 10);
-    return { date, count: counts.get(date) ?? 0 };
+    return { date, count: Math.max(counts.get(date) ?? 0, contribs.get(date) ?? 0) };
   });
 
   return {
