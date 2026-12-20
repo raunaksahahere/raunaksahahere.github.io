@@ -5,7 +5,7 @@ import { ArrowUpRight, GitBranch, GitPullRequest, Package, Plus, Eye } from "luc
 import { fetchPublicGitHubSnapshot, GITHUB_REFRESH_MS, GitHubAPIError, type ActivityItem, type GitHubSnapshot } from "@/lib/github-public";
 import { site } from "@/data/site";
 import { GitHubIcon } from "../ui/icons";
-import { EventAreaChart } from "./event-area";
+import { EventAreaChart, RANGES } from "./event-area";
 
 const langColor: Record<string, string> = {
   TypeScript: "#2f4bff",
@@ -44,6 +44,7 @@ function level(count: number, max: number) {
 
 export function GitHubActivityLive({ initialData }: { initialData: GitHubSnapshot | null }) {
   const [data, setData] = useState(initialData);
+  const [range, setRange] = useState<(typeof RANGES)[number]>(30);
   const [status, setStatus] = useState<"checking" | "live" | "stale">("checking");
 
   useEffect(() => {
@@ -198,13 +199,21 @@ export function GitHubActivityLive({ initialData }: { initialData: GitHubSnapsho
             </div>
           </div>
         ) : (
-          <div className="mt-7">
-            <p className="mb-3 text-sm text-ink-soft">Public events per day, last 28 days</p>
-            <EventAreaChart days={data.eventDays} />
-            <div className="mt-2 flex justify-between font-mono text-[10px] text-ink-mute">
-              <span>{fmt.format(new Date(data.eventDays[0].date))}</span>
-              <span>{status === "live" ? "today (UTC)" : fmt.format(new Date(data.eventDays[data.eventDays.length - 1].date))}</span>
+          <div className="mt-7 flex min-h-[300px] flex-1 flex-col">
+            <div className="mb-3 flex items-center justify-between gap-3">
+              <p className="text-sm text-ink-soft">Public events per day</p>
+              <select
+                value={range}
+                onChange={(e) => setRange(Number(e.target.value) as (typeof RANGES)[number])}
+                aria-label="Time range"
+                className="rounded-full border-2 border-ink bg-transparent px-3 py-1 font-mono text-xs font-semibold"
+              >
+                {RANGES.map((r) => (
+                  <option key={r} value={r}>Past {r} days</option>
+                ))}
+              </select>
             </div>
+            <EventAreaChart days={data.eventDays.slice(-range)} />
           </div>
         )}
 

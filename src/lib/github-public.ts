@@ -26,7 +26,7 @@ export type GitHubSnapshot = {
   languages: { name: string; count: number }[];
   recentRepos: RepoSummary[];
   activity: ActivityItem[];
-  /** Daily public-event counts for the last 28 UTC days (oldest first). */
+  /** Daily public-event counts for the last 30 UTC days (oldest first). */
   eventDays: { date: string; count: number }[];
   /** Optional build-time calendar. The browser never requests authenticated data. */
   calendar: { total: number; weeks: { date: string; count: number }[][] } | null;
@@ -180,9 +180,9 @@ export async function fetchPublicGitHubSnapshot(
     const date = event.created_at.slice(0, 10);
     counts.set(date, (counts.get(date) ?? 0) + 1);
   }
-  const eventDays = Array.from({ length: 28 }, (_, i) => {
+  const eventDays = Array.from({ length: 30 }, (_, i) => {
     const day = new Date(today);
-    day.setUTCDate(day.getUTCDate() - (27 - i));
+    day.setUTCDate(day.getUTCDate() - (29 - i));
     const date = day.toISOString().slice(0, 10);
     return { date, count: counts.get(date) ?? 0 };
   });
