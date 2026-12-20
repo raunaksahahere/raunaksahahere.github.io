@@ -5,6 +5,7 @@ import { ArrowUpRight, GitBranch, GitPullRequest, Package, Plus, Eye } from "luc
 import { fetchPublicGitHubSnapshot, GITHUB_REFRESH_MS, GitHubAPIError, type ActivityItem, type GitHubSnapshot } from "@/lib/github-public";
 import { site } from "@/data/site";
 import { GitHubIcon } from "../ui/icons";
+import { EventAreaChart } from "./event-area";
 
 const langColor: Record<string, string> = {
   TypeScript: "#2f4bff",
@@ -133,7 +134,6 @@ export function GitHubActivityLive({ initialData }: { initialData: GitHubSnapsho
     );
   }
 
-  const maxDay = Math.max(...data.eventDays.map((d) => d.count));
   const totalLang = data.languages.reduce((s, l) => s + l.count, 0);
   const calMax = data.calendar ? Math.max(...data.calendar.weeks.flat().map((d) => d.count)) : 0;
 
@@ -200,20 +200,7 @@ export function GitHubActivityLive({ initialData }: { initialData: GitHubSnapsho
         ) : (
           <div className="mt-7">
             <p className="mb-3 text-sm text-ink-soft">Public events per day, last 28 days</p>
-            <div
-              className="flex h-20 items-end gap-[3px] sm:gap-1"
-              role="img"
-              aria-label={`Public GitHub events over the last 28 days, busiest day had ${maxDay}`}
-            >
-              {data.eventDays.map((d) => (
-                <span
-                  key={d.date}
-                  title={`${d.count} public event${d.count === 1 ? "" : "s"} on ${d.date}`}
-                  className={`flex-1 rounded-t-[4px] border border-ink/10 ${level(d.count, maxDay)}`}
-                  style={{ height: `${d.count === 0 ? 6 : 14 + (d.count / Math.max(maxDay, 1)) * 86}%` }}
-                />
-              ))}
-            </div>
+            <EventAreaChart days={data.eventDays} />
             <div className="mt-2 flex justify-between font-mono text-[10px] text-ink-mute">
               <span>{fmt.format(new Date(data.eventDays[0].date))}</span>
               <span>{status === "live" ? "today (UTC)" : fmt.format(new Date(data.eventDays[data.eventDays.length - 1].date))}</span>
